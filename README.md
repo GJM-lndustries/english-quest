@@ -15,7 +15,10 @@ Live demo: https://gjm-lndustries.github.io/english-quest/
 - XP points: each correct answer gives 10 XP, plus a small bonus for correct answers in a row.
 - A results screen at the end of each lesson, with the score and the XP earned.
 - A day streak counter. It goes up when you open the app on the next day, and it goes back to 1 if you skip a day.
-- An achievements section with three achievements.
+- Levels: you start at A2, reach B1 at 500 XP and B2 at 1000 XP.
+- Daily challenge: finish 5 perfect lessons in one day to get 100 bonus XP (once per day).
+- Three achievements: finish your first lesson, study 3 days in a row, and get 10 correct answers in a row in one lesson.
+- Speaking and Final exam are coming soon.
 - Progress is saved in the browser (localStorage), so it stays after you close the page.
 
 ## Run locally
