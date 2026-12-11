@@ -1304,13 +1304,6 @@
             document.getElementById('resultMessage').textContent = message;
             document.getElementById('resultTrophy').textContent = trophy;
             
-            // Show the XP actually awarded in this lesson (includes streak bonus and daily bonus)
-            const bonusXP = gameState.lessonXP - gameState.score * 10;
-            document.getElementById('xpEarned').textContent = `+${gameState.lessonXP + dailyBonusThisLesson} XP`;
-            document.getElementById('streakBonus').textContent = dailyBonusThisLesson > 0
-                ? `Bonus de racha: +${bonusXP} XP · Desafío diario: +${dailyBonusThisLesson} XP`
-                : `Bonus de racha: +${bonusXP} XP`;
-            
             gameState.lessonsCompleted++;
             localStorage.setItem('englishQuestLessons', gameState.lessonsCompleted);
             
@@ -1328,6 +1321,14 @@
                 }
             }
             updateDailyChallenge();
+            
+            
+            // Show the XP actually awarded in this lesson (includes streak bonus and daily bonus)
+            const bonusXP = gameState.lessonXP - gameState.score * 10;
+            document.getElementById('xpEarned').textContent = `+${gameState.lessonXP + dailyBonusThisLesson} XP`;
+            document.getElementById('streakBonus').textContent = dailyBonusThisLesson > 0
+                ? `Bonus de racha: +${bonusXP} XP · Desafío diario: +${dailyBonusThisLesson} XP`
+                : `Bonus de racha: +${bonusXP} XP`;
             
             checkAchievements();
         }
