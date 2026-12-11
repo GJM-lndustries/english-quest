@@ -795,15 +795,15 @@
                     <div class="menu-title">VOCABULARIO</div>
                     <div class="menu-desc">Palabras clave A2-B1</div>
                 </div>
-                <div class="menu-btn locked" id="speakingBtn">
+                <div class="menu-btn locked" id="speakingBtn" aria-disabled="true">
                     <span class="menu-icon">🎙️</span>
                     <div class="menu-title">SPEAKING</div>
-                    <div class="menu-desc">Desbloquea en nivel B1</div>
+                    <div class="menu-desc">Próximamente</div>
                 </div>
-                <div class="menu-btn locked" id="examBtn">
+                <div class="menu-btn locked" id="examBtn" aria-disabled="true">
                     <span class="menu-icon">🏆</span>
                     <div class="menu-title">EXAMEN FINAL</div>
-                    <div class="menu-desc">Certifica tu nivel</div>
+                    <div class="menu-desc">Próximamente</div>
                 </div>
             </div>
 
@@ -891,12 +891,19 @@
             mode: 'grammar'
         };
 
-        // Level thresholds
+        // Level thresholds (total XP needed to reach each level)
         const levels = {
-            'A2': { max: 500, next: 'B1' },
-            'B1': { max: 1000, next: 'B2' },
-            'B2': { max: 2000, next: 'C1' }
+            'A2': { min: 0, next: 'B1' },
+            'B1': { min: 500, next: 'B2' },
+            'B2': { min: 1000, next: null }
         };
+
+        // Level for a total XP value
+        function levelForXP(xp) {
+            if (xp >= levels['B2'].min) return 'B2';
+            if (xp >= levels['B1'].min) return 'B1';
+            return 'A2';
+        }
 
         // Question Banks
         const questionBanks = {
@@ -1028,6 +1035,9 @@
 
         // Initialize
         window.onload = function() {
+            // Update the level from saved XP (also fixes progress saved before the level-up fix)
+            gameState.level = levelForXP(gameState.xp);
+            localStorage.setItem('englishQuestLevel', gameState.level);
             createStars();
             updateStats();
             checkDailyStreak();
@@ -1056,25 +1066,32 @@
             document.getElementById('currentLevel').textContent = gameState.level;
             
             const levelData = levels[gameState.level];
-            const levelXP = gameState.xp % levelData.max;
-            const progress = (levelXP / levelData.max) * 100;
+            const nextLevel = levelData.next;
+            let levelXP, levelMax, progress;
+            if (nextLevel) {
+                // XP inside the current level / XP needed to reach the next level
+                levelXP = gameState.xp - levelData.min;
+                levelMax = levels[nextLevel].min - levelData.min;
+                progress = (levelXP / levelMax) * 100;
+            } else {
+                // Highest level: show the bar full
+                levelMax = levels['B2'].min - levels['B1'].min;
+                levelXP = levelMax;
+                progress = 100;
+            }
             
             document.getElementById('currentXP').textContent = levelXP;
-            document.getElementById('maxXP').textContent = levelData.max;
+            document.getElementById('maxXP').textContent = levelMax;
             document.getElementById('xpFill').style.width = progress + '%';
             
             // Check level up
-            if (levelXP >= levelData.max && levelData.next) {
-                levelUp(levelData.next);
+            const newLevel = levelForXP(gameState.xp);
+            if (newLevel !== gameState.level) {
+                levelUp(newLevel);
+                return;
             }
             
-            // Unlock features
-            if (gameState.level === 'B1' || gameState.level === 'B2') {
-                document.getElementById('speakingBtn').classList.remove('locked');
-            }
-            if (gameState.level === 'B2') {
-                document.getElementById('examBtn').classList.remove('locked');
-            }
+            // Speaking and Final exam are not available yet, so they stay locked
             
             // Update achievements
             gameState.achievements.forEach(ach => {
@@ -1088,6 +1105,7 @@
             gameState.level = newLevel;
             localStorage.setItem('englishQuestLevel', newLevel);
             alert(`🎉 ¡FELICIDADES! Has alcanzado el nivel ${newLevel}`);
+            updateStats();
         }
 
         // Check daily streak
