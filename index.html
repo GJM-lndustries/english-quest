@@ -1043,8 +1043,9 @@
             gameState.level = levelForXP(gameState.xp);
             localStorage.setItem('englishQuestLevel', gameState.level);
             createStars();
-            updateStats();
+            // Check the streak first, so the stats and achievements use today's streak
             checkDailyStreak();
+            updateStats();
             updateDailyChallenge();
             updateChallengeTimer();
             setInterval(updateChallengeTimer, 1000);
@@ -1321,7 +1322,6 @@
                 }
             }
             updateDailyChallenge();
-            
             
             // Show the XP actually awarded in this lesson (includes streak bonus and daily bonus)
             const bonusXP = gameState.lessonXP - gameState.score * 10;
