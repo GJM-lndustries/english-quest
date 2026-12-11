@@ -884,6 +884,9 @@
             lessonsCompleted: parseInt(localStorage.getItem('englishQuestLessons')) || 0,
             lastPlayed: localStorage.getItem('englishQuestLastPlayed') || null,
             achievements: JSON.parse(localStorage.getItem('englishQuestAchievements')) || ['ach1'],
+            dailyDate: localStorage.getItem('englishQuestDailyDate') || null,
+            dailyPerfectLessons: parseInt(localStorage.getItem('englishQuestDailyPerfect')) || 0,
+            dailyBonusAwarded: localStorage.getItem('englishQuestDailyBonus') === 'true',
             currentStreak: 0,
             questions: [],
             currentQuestion: 0,
@@ -1041,6 +1044,7 @@
             createStars();
             updateStats();
             checkDailyStreak();
+            updateDailyChallenge();
             updateChallengeTimer();
             setInterval(updateChallengeTimer, 1000);
         };
@@ -1279,6 +1283,21 @@
             gameState.lessonsCompleted++;
             localStorage.setItem('englishQuestLessons', gameState.lessonsCompleted);
             
+            // Daily challenge: count lessons finished today with no mistakes
+            resetDailyChallengeIfNewDay();
+            if (gameState.score === 10 && !gameState.dailyBonusAwarded) {
+                gameState.dailyPerfectLessons++;
+                localStorage.setItem('englishQuestDailyPerfect', gameState.dailyPerfectLessons);
+                if (gameState.dailyPerfectLessons >= DAILY_CHALLENGE_GOAL) {
+                    gameState.dailyBonusAwarded = true;
+                    localStorage.setItem('englishQuestDailyBonus', 'true');
+                    gameState.xp += DAILY_CHALLENGE_BONUS;
+                    localStorage.setItem('englishQuestXP', gameState.xp);
+                    dailyBonusThisLesson = DAILY_CHALLENGE_BONUS;
+                }
+            }
+            updateDailyChallenge();
+            
             // Unlock first achievement if not unlocked
             if (!gameState.achievements.includes('ach1')) {
                 gameState.achievements.push('ach1');
@@ -1308,9 +1327,45 @@
             updateStats();
         }
 
-        // Daily challenge
+        // Daily challenge: 5 lessons with no mistakes in one day, 100 XP bonus once per day
+        const DAILY_CHALLENGE_GOAL = 5;
+        const DAILY_CHALLENGE_BONUS = 100;
+        let dailyBonusThisLesson = 0;
+
+        function resetDailyChallengeIfNewDay() {
+            const today = new Date().toDateString();
+            if (gameState.dailyDate !== today) {
+                gameState.dailyDate = today;
+                gameState.dailyPerfectLessons = 0;
+                gameState.dailyBonusAwarded = false;
+                localStorage.setItem('englishQuestDailyDate', today);
+                localStorage.setItem('englishQuestDailyPerfect', 0);
+                localStorage.setItem('englishQuestDailyBonus', 'false');
+            }
+        }
+
+        function updateDailyChallenge() {
+            resetDailyChallengeIfNewDay();
+            const done = Math.min(gameState.dailyPerfectLessons, DAILY_CHALLENGE_GOAL);
+            const desc = document.querySelector('.challenge-desc');
+            const btn = document.querySelector('.challenge-btn');
+            if (gameState.dailyBonusAwarded) {
+                desc.textContent = '¡Desafío completado! Ganaste 100 XP bonus.';
+                btn.textContent = 'COMPLETADO ✓';
+            } else {
+                desc.textContent = `Completa 5 lecciones sin errores. Progreso: ${done}/${DAILY_CHALLENGE_GOAL}`;
+                btn.textContent = '¡ACEPTAR DESAFÍO!';
+            }
+        }
+
         function startDailyChallenge() {
-            alert('🎯 Desafío aceptado!\n\nCompleta 5 lecciones sin errores para ganar 100 XP bonus.\n\n¡Buena suerte!');
+            resetDailyChallengeIfNewDay();
+            if (gameState.dailyBonusAwarded) {
+                alert('🎯 Ya completaste el desafío de hoy. ¡Vuelve mañana!');
+                return;
+            }
+            const done = Math.min(gameState.dailyPerfectLessons, DAILY_CHALLENGE_GOAL);
+            alert(`🎯 Desafío diario\n\nCompleta 5 lecciones sin errores hoy para ganar 100 XP bonus.\n\nProgreso: ${done}/${DAILY_CHALLENGE_GOAL}`);
         }
     </script>
 </body>
