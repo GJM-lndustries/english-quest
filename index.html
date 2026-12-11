@@ -810,7 +810,7 @@
             <!-- Achievements -->
             <div class="achievements">
                 <h3 style="margin-bottom: 15px; color: var(--accent-gold);">🏅 LOGROS</h3>
-                <div class="achievement unlocked" id="ach1">
+                <div class="achievement" id="ach1">
                     <span class="achievement-icon">🌟</span>
                     <div class="achievement-info">
                         <h4>Primeros Pasos</h4>
@@ -883,7 +883,7 @@
             streak: parseInt(localStorage.getItem('englishQuestStreak')) || 1,
             lessonsCompleted: parseInt(localStorage.getItem('englishQuestLessons')) || 0,
             lastPlayed: localStorage.getItem('englishQuestLastPlayed') || null,
-            achievements: JSON.parse(localStorage.getItem('englishQuestAchievements')) || ['ach1'],
+            achievements: JSON.parse(localStorage.getItem('englishQuestAchievements')) || [],
             dailyDate: localStorage.getItem('englishQuestDailyDate') || null,
             dailyPerfectLessons: parseInt(localStorage.getItem('englishQuestDailyPerfect')) || 0,
             dailyBonusAwarded: localStorage.getItem('englishQuestDailyBonus') === 'true',
@@ -1098,10 +1098,35 @@
             // Speaking and Final exam are not available yet, so they stay locked
             
             // Update achievements
+            checkAchievements();
+            document.querySelectorAll('.achievement').forEach(el => el.classList.remove('unlocked'));
             gameState.achievements.forEach(ach => {
                 const el = document.getElementById(ach);
                 if (el) el.classList.add('unlocked');
             });
+        }
+
+        // Achievements
+        function unlockAchievement(id) {
+            if (!gameState.achievements.includes(id)) {
+                gameState.achievements.push(id);
+                localStorage.setItem('englishQuestAchievements', JSON.stringify(gameState.achievements));
+            }
+        }
+
+        function checkAchievements() {
+            // Primeros Pasos: only after the first completed lesson
+            if (gameState.lessonsCompleted >= 1) {
+                unlockAchievement('ach1');
+            } else if (gameState.achievements.includes('ach1')) {
+                // Remove it if it was saved before this fix and no lesson was completed
+                gameState.achievements = gameState.achievements.filter(id => id !== 'ach1');
+                localStorage.setItem('englishQuestAchievements', JSON.stringify(gameState.achievements));
+            }
+            // Racha de 3 días: streak of 3 days or more
+            if (gameState.streak >= 3) {
+                unlockAchievement('ach2');
+            }
         }
 
         // Level up
@@ -1213,9 +1238,8 @@
                 gameState.xp += totalXP;
                 
                 // Check achievements
-                if (gameState.currentStreak >= 10 && !gameState.achievements.includes('ach3')) {
-                    gameState.achievements.push('ach3');
-                    localStorage.setItem('englishQuestAchievements', JSON.stringify(gameState.achievements));
+                if (gameState.currentStreak >= 10) {
+                    unlockAchievement('ach3');
                 }
             } else {
                 // Wrong
@@ -1298,11 +1322,7 @@
             }
             updateDailyChallenge();
             
-            // Unlock first achievement if not unlocked
-            if (!gameState.achievements.includes('ach1')) {
-                gameState.achievements.push('ach1');
-                localStorage.setItem('englishQuestAchievements', JSON.stringify(gameState.achievements));
-            }
+            checkAchievements();
         }
 
         // Create confetti effect
