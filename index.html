@@ -888,6 +888,7 @@
             dailyPerfectLessons: parseInt(localStorage.getItem('englishQuestDailyPerfect')) || 0,
             dailyBonusAwarded: localStorage.getItem('englishQuestDailyBonus') === 'true',
             currentStreak: 0,
+            lessonXP: 0,
             questions: [],
             currentQuestion: 0,
             score: 0,
@@ -1184,6 +1185,8 @@
             gameState.currentQuestion = 0;
             gameState.score = 0;
             gameState.currentStreak = 0;
+            gameState.lessonXP = 0;
+            dailyBonusThisLesson = 0;
             
             document.getElementById('mainMenu').style.display = 'none';
             document.getElementById('gameScreen').classList.add('active');
@@ -1236,6 +1239,7 @@
                 feedback.className = 'feedback correct show';
                 
                 gameState.xp += totalXP;
+                gameState.lessonXP += totalXP;
                 
                 // Check achievements
                 if (gameState.currentStreak >= 10) {
@@ -1300,9 +1304,12 @@
             document.getElementById('resultMessage').textContent = message;
             document.getElementById('resultTrophy').textContent = trophy;
             
-            const xpEarned = gameState.score * 10;
-            document.getElementById('xpEarned').textContent = `+${xpEarned} XP`;
-            document.getElementById('streakBonus').textContent = `Racha máxima: ${gameState.currentStreak}`;
+            // Show the XP actually awarded in this lesson (includes streak bonus and daily bonus)
+            const bonusXP = gameState.lessonXP - gameState.score * 10;
+            document.getElementById('xpEarned').textContent = `+${gameState.lessonXP + dailyBonusThisLesson} XP`;
+            document.getElementById('streakBonus').textContent = dailyBonusThisLesson > 0
+                ? `Bonus de racha: +${bonusXP} XP · Desafío diario: +${dailyBonusThisLesson} XP`
+                : `Bonus de racha: +${bonusXP} XP`;
             
             gameState.lessonsCompleted++;
             localStorage.setItem('englishQuestLessons', gameState.lessonsCompleted);
